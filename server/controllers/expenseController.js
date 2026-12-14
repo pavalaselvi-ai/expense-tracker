@@ -39,6 +39,38 @@ const getExpenses = async (req, res) => {
   }
 };
 
+// GET /api/expenses/summary?category=Food
+const getSummary = async (req, res) => {
+  try {
+    const { category } = req.query;
+    const match = category ? { category } : {};
+
+    const byCategory = await Expense.aggregate([
+      { $group: { _id: '$category', total: { $sum: '$amount' }, count: { $sum: 1 } } },
+      { $sort: { total: -1 } },
+    ]);
+
+    const monthly = await Expense.aggregate([
+      { $match: match },
+      {
+        $group: {
+          _id: { $dateToString: { format: '%Y-%m', date: '$date' } },
+          total: { $sum: '$amount' },
+          count: { $sum: 1 },
+        },
+      },
+      { $sort: { _id: 1 } },
+    ]);
+
+    res.json({
+      byCategory: byCategory.map((c) => ({ category: c._id, total: c.total, count: c.count })),
+      monthly: monthly.map((m) => ({ month: m._id, total: m.total, count: m.count })),
+    });
+  } catch (err) {
+    handleError(res, err);
+  }
+};
+
 // POST /api/expenses
 const createExpense = async (req, res) => {
   try {
@@ -77,4 +109,4 @@ const deleteExpense = async (req, res) => {
   }
 };
 
-module.exports = { getExpenses, createExpense, updateExpense, deleteExpense };
+module.exports = { getExpenses, getSummary, createExpense, updateExpense, deleteExpense };

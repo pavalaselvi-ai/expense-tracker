@@ -3,8 +3,10 @@ import { getExpenses, addExpense, updateExpense, deleteExpense } from './service
 import ExpenseForm from './components/ExpenseForm';
 import ExpenseList from './components/ExpenseList';
 import Filters from './components/Filters';
+import Dashboard from './components/Dashboard';
 
 function App() {
+  const [view, setView] = useState('expenses');
   const [expenses, setExpenses] = useState([]);
   const [filters, setFilters] = useState({ category: '', month: '', sort: '' });
   const [editing, setEditing] = useState(null);
@@ -53,20 +55,37 @@ function App() {
     <div className="container">
       <h1>Expense Tracker</h1>
 
-      <ExpenseForm onSubmit={handleSave} editing={editing} onCancel={() => setEditing(null)} />
-
-      <div className="card">
-        <div className="top">
-          <h2>Expenses</h2>
-          <span className="total">Total: ₹{total.toFixed(2)}</span>
-        </div>
-        <Filters filters={filters} onChange={setFilters} />
-        {error && <p className="error">{error}</p>}
-        {loading ? <p>Loading...</p> : (
-          <ExpenseList expenses={expenses} onEdit={setEditing} onDelete={handleDelete} />
-        )}
+      <div className="tabs">
+        <button className={view === 'expenses' ? 'tab active' : 'tab'} onClick={() => setView('expenses')}>
+          Expenses
+        </button>
+        <button className={view === 'dashboard' ? 'tab active' : 'tab'} onClick={() => setView('dashboard')}>
+          Dashboard
+        </button>
       </div>
+
+      {view === 'dashboard' ? (
+        <Dashboard />
+      ) : (
+        <>
+          <ExpenseForm onSubmit={handleSave} editing={editing} onCancel={() => setEditing(null)} />
+
+          <div className="card">
+            <div className="top">
+              <h2>Expenses</h2>
+              <span className="total">Total: ₹{total.toFixed(2)}</span>
+            </div>
+            <Filters filters={filters} onChange={setFilters} />
+            {error && <p className="error">{error}</p>}
+            {loading ? (
+              <p>Loading...</p>
+            ) : (
+              <ExpenseList expenses={expenses} onEdit={setEditing} onDelete={handleDelete} />
+            )}
           </div>
+        </>
+      )}
+    </div>
   );
 }
 

@@ -17,6 +17,9 @@ export const getExpenses = (params = {}) => {
   return request(`${API_URL}${query ? `?${query}` : ''}`);
 };
 
+export const getSummary = (category = '') =>
+  request(`${API_URL}/summary${category ? `?category=${encodeURIComponent(category)}` : ''}`);
+
 export const addExpense = (expense) =>
   request(API_URL, { method: 'POST', body: JSON.stringify(expense) });
 
